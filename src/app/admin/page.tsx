@@ -185,7 +185,7 @@ export default async function EventsPage({
         </>
       )}
       <p className="mt-6 text-xs text-[#5d7088]">
-        Only events marked “published” appear on the site. Past events drop off the site by themselves the day after.
+        Only events marked “published” appear on the site. Past events stay listed as Finished or Cancelled without ticket links.
       </p>
     </>
   );

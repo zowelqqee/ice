@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, gte, max } from "drizzle-orm";
+import { asc, desc, eq, max } from "drizzle-orm";
 import { tour as tourFile, type TourDate } from "@/lib/data";
 import { COUNTRY_CODES } from "@/lib/countries";
 import { dbStatus, getDb } from "@/lib/db";
@@ -169,14 +169,14 @@ export async function knownPlaces() {
 }
 
 // ---------------------------------------------------------------- public site
-/** Events stay listed through their day, wherever the venue is; then they drop off. */
+/** Use the UTC calendar day consistently on the server and in the admin. */
 export function cutoffDate() {
-  return new Date(Date.now() - 24 * 3600 * 1000).toISOString().slice(0, 10);
+  return new Date().toISOString().slice(0, 10);
 }
 
-/** Upcoming published events, oldest first. Without a usable database (or if it fails), the
+/** All published events, oldest first. Without a usable database (or if it fails), the
  *  dates in src/data/tour.json, as before the admin existed. */
-export async function upcomingEvents(): Promise<TourDate[]> {
+export async function publishedEvents(): Promise<TourDate[]> {
   const cutoff = cutoffDate();
   if (dbStatus().ok) {
     try {
@@ -184,7 +184,7 @@ export async function upcomingEvents(): Promise<TourDate[]> {
       const rows = await db
         .select()
         .from(events)
-        .where(and(eq(events.published, true), gte(events.date, cutoff)))
+        .where(eq(events.published, true))
         .orderBy(asc(events.date), asc(events.time));
       return rows.map((r) => ({
         id: r.id,
@@ -196,7 +196,8 @@ export async function upcomingEvents(): Promise<TourDate[]> {
         venue: r.venue,
         lat: r.lat,
         lon: r.lon,
-        tickets: r.tickets,
+        past: r.date < cutoff,
+        tickets: r.date < cutoff ? null : r.tickets,
         status: r.status,
         placeholder: false,
       }));
@@ -204,7 +205,7 @@ export async function upcomingEvents(): Promise<TourDate[]> {
       console.error("[events] database unavailable, using src/data/tour.json", e);
     }
   }
-  return tourFile.filter((d) => d.date >= cutoff);
+  return tourFile.map((d) => d.date < cutoff ? { ...d, past: true, tickets: null } : d);
 }
 
 /** When the public list last changed (for the sitemap). */

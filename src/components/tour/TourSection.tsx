@@ -1,6 +1,7 @@
 import { buildTourMap, MAP_H, MAP_W } from "@/lib/map";
 import type { Show, TourDate } from "@/lib/data";
-import { upcomingEvents } from "@/lib/events";
+import { tourList } from "@/lib/ticket";
+import { publishedEvents } from "@/lib/events";
 import { getShows, getSiteSettings } from "@/lib/content";
 import { site } from "@/lib/site";
 import { TourView } from "./TourView";
@@ -9,7 +10,7 @@ import type { Dictionary } from "@/i18n";
 /** schema.org events for confirmed dates only (sample dates from tour.json are never published as events). */
 export function eventsJsonLd(dates: TourDate[], shows: Show[], ogImage: string | null) {
   return dates
-    .filter((d) => !d.placeholder)
+    .filter((d) => !d.placeholder && !d.past)
     .map((d) => {
       const show = shows.find((s) => s.slug === d.show);
       return {
@@ -31,9 +32,9 @@ export function eventsJsonLd(dates: TourDate[], shows: Show[], ogImage: string |
     });
 }
 
-/** The tour: upcoming published events from the admin's database (src/data/tour.json without one). */
+/** The tour: all published events from the admin's database (src/data/tour.json without one). */
 export async function TourSection({ t }: { t: Dictionary["tour"] }) {
-  const [dates, shows, settings] = await Promise.all([upcomingEvents(), getShows(), getSiteSettings()]);
+  const [dates, shows, settings] = await Promise.all([publishedEvents(), getShows(), getSiteSettings()]);
   const { stops, route } = buildTourMap(dates);
   const info = shows.map(({ slug, title, subtitle, accent }) => ({ slug, title, subtitle, accent }));
   const events = eventsJsonLd(dates, shows, settings.ogImage);
@@ -43,7 +44,7 @@ export async function TourSection({ t }: { t: Dictionary["tour"] }) {
       <h2 id="tour-title" className="display mb-12 text-[10vw] md:text-[4.6vw] md:mb-16">
         {t.title} <em className="text-accent">{t.titleItalic}</em>
       </h2>
-      <TourView t={t} dates={dates} shows={info} map={{ stops, route }} width={MAP_W} height={MAP_H} />
+      <TourView t={t} dates={tourList(dates)} shows={info} map={{ stops, route }} width={MAP_W} height={MAP_H} />
       {events.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(events) }} />
       )}

@@ -99,10 +99,12 @@ export function IceButton({
   const content = (
     <>
       {/* frosted pane that fills on hover */}
-      <span
-        aria-hidden
-        className="absolute inset-0 origin-left scale-x-0 bg-[var(--a)] transition-transform duration-500 ease-[var(--ease-blade)] group-hover:scale-x-100"
-      />
+      {!disabled && (
+        <span
+          aria-hidden
+          className="absolute inset-0 origin-left scale-x-0 bg-[var(--a)] transition-transform duration-500 ease-[var(--ease-blade)] group-hover:scale-x-100"
+        />
+      )}
       {/* cracks */}
       {!disabled && (
         <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">

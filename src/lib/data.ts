@@ -43,6 +43,7 @@ export interface TourDate {
   lon: number | null;
   tickets: string | null;
   status: "on_sale" | "sold_out" | "cancelled";
+  past?: boolean;
   placeholder: boolean; // sample dates from tour.json (shown with a "sample" badge, never as schema.org events)
 }
 export interface Track {

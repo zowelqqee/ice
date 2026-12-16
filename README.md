@@ -65,7 +65,7 @@ the logo, the 3D skater, the ice orchestra, the tour map's frame, and the transl
 - Sign-in: one login and password, set by environment variables. No outside service or account.
 - The session is a signed, httpOnly cookie, valid for 8 hours. After 5 wrong attempts within 15 minutes, sign-in is locked for 15 minutes for that address and that login.
 - The admin is not linked from the site, not in `robots.txt` or the sitemap, and is sent with `noindex`. It has no analytics.
-- Only events marked **Published** appear on the site. Past events drop off by themselves the day after. Saving an event refreshes the tour, the show pages, the schema.org events and the sitemap at once.
+- Only events marked **Published** appear on the site. Past events stay listed as Finished or Cancelled without ticket links. Saving an event refreshes the tour, the show pages, the schema.org events and the sitemap at once.
 - On first start the database is filled from the files: `src/data/tour.json` (as unpublished drafts: review them, set real venues and ticket links, publish), `src/data/shows.json`, `src/data/music.json`, the texts of `src/i18n/en.ts` and the contacts of `src/lib/site.ts` (as they are on the site). From then on the admin is the place to edit; the files stay as the fallback.
 - Without a working database the public site shows the content of those files. Every save in the admin refreshes the public pages at once.
 

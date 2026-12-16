@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { upcomingEvents } from "@/lib/events";
+import { tourList } from "@/lib/ticket";
+import { publishedEvents } from "@/lib/events";
 import { getDict, getShowBySlug, getShows, getSiteSettings, getTracks } from "@/lib/content";
 import { ShowPage } from "@/components/shows/ShowPage";
 import { eventsJsonLd } from "@/components/tour/TourSection";
@@ -35,12 +36,12 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (!show) notFound();
   const i = shows.indexOf(show);
   const next = shows[(i + 1) % shows.length];
-  const dates = (await upcomingEvents()).filter((d) => d.show === show.slug);
+  const dates = (await publishedEvents()).filter((d) => d.show === show.slug);
   const events = eventsJsonLd(dates, shows, settings.ogImage);
   const track = show.track ? tracks.find((tr) => tr.id === show.track) : undefined;
   return (
     <>
-      <ShowPage show={show} next={next} dates={dates} track={track} t={t.shows} tTour={t.tour} />
+      <ShowPage show={show} next={next} dates={tourList(dates)} track={track} t={t.shows} tTour={t.tour} />
       {events.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(events) }} />}
     </>
   );
