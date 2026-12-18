@@ -49,6 +49,7 @@ const en = {
     soldOut: "Sold out",
     cancelled: "Cancelled",
     finished: "Finished",
+    pastEvents: "Past events",
     empty: "New dates are on their way. Leave your email in the footer and be the first to know.",
     all: "All shows",
     filter: "Filter by show",

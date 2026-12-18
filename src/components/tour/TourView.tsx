@@ -47,6 +47,7 @@ export function TourView({
   const byShow = useMemo(() => Object.fromEntries(shows.map((s) => [s.slug, s])), [shows]);
   const touringShows = shows.filter((s) => dates.some((d) => d.show === s.slug));
   const visible = dates.filter((d) => !filter || d.show === filter);
+  const firstPastId = visible.find((d) => d.past)?.id;
   const anyPlaceholder = dates.some((d) => d.placeholder);
 
   // draw the route as the section scrolls into view
@@ -139,23 +140,30 @@ export function TourView({
 
       {/* dates */}
       <div className="lg:col-span-5">
-        <div role="group" aria-label={t.filter} className="mb-8 flex flex-wrap gap-2">
-          {[{ slug: null, title: t.all, accent: "#eaf6ff" }, ...touringShows].map((s) => (
-            <button
-              key={s.slug ?? "all"}
-              type="button"
-              aria-pressed={filter === s.slug}
-              onClick={() => setFilter(s.slug)}
-              className="flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors"
-              style={{
-                borderColor: filter === s.slug ? s.accent : "rgba(147,166,187,0.35)",
-                color: filter === s.slug ? s.accent : "#93a6bb",
-              }}
-            >
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: s.accent }} />
-              {s.title}
-            </button>
-          ))}
+        <div className="mb-8">
+          <div role="group" aria-label={t.filter} className="flex flex-wrap gap-2">
+            {[{ slug: null, title: t.all, accent: "#eaf6ff" }, ...touringShows].map((s) => (
+              <button
+                key={s.slug ?? "all"}
+                type="button"
+                aria-pressed={filter === s.slug}
+                onClick={() => setFilter(s.slug)}
+                className="flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors"
+                style={{
+                  borderColor: filter === s.slug ? s.accent : "rgba(147,166,187,0.35)",
+                  color: filter === s.slug ? s.accent : "#93a6bb",
+                }}
+              >
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: s.accent }} />
+                {s.title}
+              </button>
+            ))}
+          </div>
+          {firstPastId && (
+            <a href="#past-events" className="mt-4 inline-block font-mono text-xs text-frost underline underline-offset-4 hover:text-ice">
+              {t.pastEvents} <span aria-hidden>↓</span>
+            </a>
+          )}
         </div>
 
         <h3 className="sr-only">{t.list}</h3>
@@ -165,15 +173,21 @@ export function TourView({
             const f = fmt(d.date);
             const show = byShow[d.show];
             const state = ticketState(d);
+            const firstPast = d.id === firstPastId;
             return (
               <li
                 key={d.id}
+                id={firstPast ? "past-events" : undefined}
+                tabIndex={firstPast ? -1 : undefined}
                 onMouseEnter={() => setHover(d.id)}
                 onMouseLeave={() => setHover(null)}
                 onFocus={() => setHover(d.id)}
                 onBlur={() => setHover(null)}
-                className="group grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 py-5 transition-colors hover:bg-abyss/60 sm:grid-cols-[5.5rem_1fr_auto]"
+                className="group grid scroll-mt-24 grid-cols-[4.5rem_1fr_auto] items-center gap-4 py-5 transition-colors hover:bg-abyss/60 sm:grid-cols-[5.5rem_1fr_auto]"
               >
+                {firstPast && (
+                  <h3 className="col-span-full pb-1 font-mono text-xs uppercase tracking-[0.18em] text-frost">{t.pastEvents}</h3>
+                )}
                 <time dateTime={`${d.date}T${d.time}`} className="font-mono uppercase leading-none">
                   <span className="block text-[30px] text-ice sm:text-[36px]">{f.day}</span>
                   <span className="mt-1 block text-[11px] tracking-[0.2em] text-frost">
